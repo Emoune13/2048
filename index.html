@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1410" media="(prefers-color-scheme: dark)">
 <title>2048</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
@@ -14,9 +14,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--fg:#1c1c1e;--fg2:#6c6c70;--fill:rgba(120,120,128,.16);--tint:#0062cc;--link:#0062cc;--err:#d70015;--ok:#1f7a35;--board:#d1d1d6;--cell:#e5e5ea;--track:#d8d8dd;--ovbg:rgba(242,242,247,.8);--gap:2.6%;--sz:calc((100% - 3 * var(--gap)) / 4);
+:root{--bg:#f7f1ea;--card:#fffaf5;--fg:#2b2118;--fg2:#6b5d4f;--fill:rgba(120,90,60,.14);--tint:#c2410c;--link:#a8380a;--err:#b3261e;--ok:#2e7d32;--board:#d9cbbb;--cell:#e8dccd;--track:#e3d5c4;--ovbg:rgba(247,241,234,.82);--gap:2.6%;--sz:calc((100% - 3 * var(--gap)) / 4);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#fff;--fg2:#aeaeb2;--fill:rgba(120,120,128,.36);--tint:#0a6bdc;--link:#4da3ff;--err:#ff6961;--ok:#30d158;--board:#2c2c2e;--cell:#3a3a3c;--track:#3a3a3c;--ovbg:rgba(0,0,0,.65)}}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1410;--card:#2a211b;--fg:#f7efe6;--fg2:#bfae9c;--fill:rgba(210,170,130,.2);--tint:#c2410c;--link:#ffa56f;--err:#ff8a80;--ok:#6fcf7a;--board:#3a2e25;--cell:#4a3b30;--track:#4a3b30;--ovbg:rgba(26,20,16,.7)}}
 @media(prefers-contrast:more){:root{--fg2:var(--fg)}.t{box-shadow:inset 0 0 0 2px rgba(0,0,0,.6)}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -29,7 +29,13 @@ h1{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;fo
 button{font:inherit;font-weight:600;font-size:1rem;min-height:44px;padding:0 18px;border:0;border-radius:14px;background:var(--tint);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,opacity .12s}
 button:active{transform:scale(.97);opacity:.85}
 .tint{background:var(--fill);color:var(--link)}.ghost{background:var(--fill);color:var(--fg)}.danger{color:var(--err)}
-#who{width:44px;padding:0;border-radius:50%;background:var(--fill);color:var(--fg);display:grid;place-items:center;font-size:1.1rem}
+#who{display:flex;align-items:center;gap:8px;padding:0 14px 0 6px;border-radius:22px;background:var(--fill);color:var(--fg);max-width:62%}
+.vig{width:32px;height:32px;flex:none;border-radius:50%;background:linear-gradient(135deg,#ff9f43,#c2410c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.95rem}
+.wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link{background:none;color:var(--link)}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
+@media(max-width:520px){#wm{align-items:center;padding:16px}#wm .card{border-radius:22px;padding-bottom:22px}}
+#wm .card{text-align:center}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .scores{display:flex;gap:8px}
@@ -37,7 +43,7 @@ button:active{transform:scale(.97);opacity:.85}
 .cap{display:block;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
 .box b{font-size:1.25rem;font-variant-numeric:tabular-nums}
 .progress-wrapper{position:relative;width:calc(100% - 48px);margin:clamp(58px,10vh,84px) 24px 8px;height:10px;background:var(--track);border-radius:5px}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#5ac8fa,#0a84ff);border-radius:5px;transition:width .4s ease}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#ffb347,#e8590c);border-radius:5px;transition:width .4s ease}
 .avatar{position:absolute;bottom:-3px;height:clamp(56px,10vh,84px);width:auto;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 #papa{left:0;transform:translateX(-50%);transition:left .4s ease;z-index:3}
 #maman{right:0;transform:translateX(50%);z-index:2}
@@ -52,7 +58,7 @@ button:active{transform:scale(.97);opacity:.85}
 @keyframes ap{from{transform:scale(0)}}@keyframes pop{50%{transform:scale(1.15)}}
 #ov{position:absolute;inset:0;background:var(--ovbg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:14px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:1.8rem;font-weight:800;text-align:center;z-index:10}
 #ov.on{display:flex}#ov div{display:flex;gap:8px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(40,24,10,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal.on{display:flex}
 .card{background:var(--card);color:var(--fg);border-radius:22px;padding:22px 20px;width:min(100%,380px);max-height:92vh;max-height:92dvh;overflow:auto;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:up .25s ease;outline:0}
 @media(max-width:520px){.modal{align-items:flex-end;padding:0}.card{width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}}
@@ -104,30 +110,43 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:0;border
     <div class="field"><label for="pname">Pseudo (pour créer un compte)</label><input id="pname" maxlength="16" autocomplete="nickname"></div>
     <button id="pgo" type="button">Se connecter</button>
     <button id="psign" type="button" class="ghost">Créer un compte</button>
+    <button id="pforgot" type="button" class="link">Mot de passe oublié ?</button>
     <button id="pguest" type="button" class="ghost">Jouer sans compte</button>
   </div>
   <div id="pinfo" class="col" hidden>
-    <p id="pwho" class="hint"></p>
     <div class="field"><label for="prec">Mon record du vrai 2048</label>
-      <input id="prec" type="text" inputmode="numeric" pattern="[0-9 ]*" autocomplete="off" aria-describedby="prh">
-      <p id="prh" class="hint">Tu as déjà joué au 2048 ? Entre ton meilleur score : ta barre de progression repartira de là, sans recommencer à zéro.</p></div>
+      <input id="prec" type="text" inputmode="numeric" pattern="[0-9 ]*" autocomplete="off"></div>
     <button id="psaverec" type="button">Appliquer ce record</button>
     <button id="plogout" type="button" class="ghost danger">Se déconnecter</button>
     <button id="pclose" type="button" class="ghost">Fermer</button>
   </div>
+  <div id="prst" class="col" hidden>
+    <p class="hint">Choisis ton nouveau mot de passe (6 caractères minimum).</p>
+    <div class="field"><label for="pnew">Nouveau mot de passe</label><input id="pnew" type="password" autocomplete="new-password"></div>
+    <button id="psavepw" type="button">Enregistrer le mot de passe</button>
+  </div>
   <p id="pmsg" class="msg" role="status" aria-live="polite"></p>
 </div></div>
+<div id="wm" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="wt"><div class="card" tabindex="-1">
+  <h2 id="wt">Félicitations ! 🎉</h2>
+  <p class="hint">Tu as atteint l’objectif de 75&nbsp;584 points : les deux personnages se retrouvent. Bravo !</p>
+  <button id="wclose" type="button">Continuer</button>
+</div></div>
+<canvas id="cf" aria-hidden="true" hidden></canvas>
 <script src="supabase.js"></script>
 <script>
 const $=id=>document.getElementById(id),N=4,board=$('board'),ov=$('ov'),GOAL=75584,MAXREC=3932156,fmt=n=>n.toLocaleString('fr-FR');
-const COL={2:['#ffffff','#1c1c1e'],4:['#ffd60a','#1c1c1e'],8:['#ff9f0a','#1c1c1e'],16:['#d70015','#ffffff'],32:['#ff8fa3','#1c1c1e'],64:['#1f7a35','#ffffff'],128:['#64d2ff','#1c1c1e'],256:['#0a4fc4','#ffffff'],512:['#7d3cb5','#ffffff'],1024:['#d6336c','#ffffff'],2048:['#000000','#ffd60a']};
+const COL={2:['#fffaf3','#2b2118'],4:['#ffd96a','#2b2118'],8:['#ff9f43','#2b2118'],16:['#c8321a','#ffffff'],32:['#ffb3a7','#2b2118'],64:['#2e7d4f','#ffffff'],128:['#7fd1c7','#2b2118'],256:['#8a4b2a','#ffffff'],512:['#7b3f9e','#ffffff'],1024:['#c2185b','#ffffff'],2048:['#2b1a10','#ffd60a']};
 let tiles=[],nid=1,score=0,best=0,won=false,keep=false,over=false,els={},P=null,saveT=null,lastFocus=null;
+let recovering=/type=recovery/.test(location.hash);const linkErr=/error_code=|error=access_denied/.test(location.hash);
 const SB_URL='https://otiwygdjmmfytqscfucp.supabase.co',SB_KEY='sb_publishable_eirX2CEAfi9hRw080MCUow_F67QeqiC';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const ICON='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.2 0-8 2.1-8 5v1h16v-1c0-2.9-3.8-5-8-5Z"/></svg>';
-function setWho(){const w=$('who');if(P){w.textContent=(Array.from(P.pseudo)[0]||'?').toUpperCase();w.setAttribute('aria-label','Profil de '+P.pseudo)}else{w.innerHTML=ICON;w.setAttribute('aria-label','Profil : se connecter')}}
+function setWho(){const w=$('who'),v=document.createElement('span');v.className='vig';w.textContent='';
+  if(P){v.textContent=(Array.from(P.pseudo)[0]||'?').toUpperCase();w.setAttribute('aria-label','Profil de '+P.pseudo)}else{v.innerHTML=ICON.replace(/24/g,'20');w.setAttribute('aria-label','Profil : se connecter')}
+  w.appendChild(v);const n=document.createElement('span');n.className='wn';n.textContent=P?P.pseudo:'Profil';w.appendChild(n)}
 function announce(t){const l=$('live');l.textContent='';setTimeout(()=>l.textContent=t,60)}
-function openM(id){lastFocus=document.activeElement;const m=$(id);m.classList.add('on');setTimeout(()=>m.querySelector('.card').focus(),30)}
+function openM(id){const m=$(id);if(!m.classList.contains('on'))lastFocus=document.activeElement;m.classList.add('on');setTimeout(()=>m.querySelector('.card').focus(),30)}
 function closeM(id){$(id).classList.remove('on');if(lastFocus&&lastFocus.focus)lastFocus.focus();lastFocus=null}
 function msg(t,k){const m=$('pmsg');m.textContent=t||'';m.className='msg '+(k||'')}
 async function flushP(){clearTimeout(saveT);saveT=null;if(P&&sb)await sb.from('profiles').update({best_score:P.best,max_tile:P.max}).eq('id',P.id)}
@@ -154,9 +173,38 @@ async function auth(signup){
   if(!(await loadProfile(r.data.user)))openM('pm');
   else if(signup){showLogin();msg('Compte créé ! Tu peux entrer ton record du vrai 2048 ci-dessous.','ok')}}
 function showLogin(){
-  $('pform').hidden=!!P;$('pinfo').hidden=!P;
-  if(P){$('pwho').textContent='Connecté en tant que '+P.pseudo+' · record actuel : '+fmt(P.best);$('prec').value=P.best?fmt(P.best):''}
+  $('pform').hidden=!!P;$('pinfo').hidden=!P;$('prst').hidden=true;$('pt').textContent='Profil';
+  if(P)$('prec').value=P.best?fmt(P.best):'';
   openM('pm')}
+async function forgot(){
+  if(!sb){msg('Service indisponible : le fichier supabase.js est manquant.','err');return}
+  const email=$('pmail').value.trim();
+  if(!email){msg('Entre d’abord ton e-mail ci-dessus, puis touche « Mot de passe oublié ? ».','err');return}
+  msg('Un instant…');
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error){msg(error.message,'err');return}
+  msg('Si un compte existe pour cet e-mail, un lien de réinitialisation vient d’être envoyé (pense aux spams).','ok')}
+function showReset(){$('pform').hidden=true;$('pinfo').hidden=true;$('prst').hidden=false;$('pt').textContent='Nouveau mot de passe';msg('');openM('pm')}
+async function savePw(){
+  const pw=$('pnew').value;
+  if(pw.length<6){msg('Mot de passe : 6 caractères minimum.','err');return}
+  msg('Un instant…');
+  const {error}=await sb.auth.updateUser({password:pw});
+  if(error){msg(error.message,'err');return}
+  recovering=false;$('pnew').value='';history.replaceState(null,'',location.pathname+location.search);
+  const {data}=await sb.auth.getSession();
+  if(data.session&&await loadProfile(data.session.user)){showLogin();msg('Mot de passe modifié.','ok')}else showLogin()}
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(showReset,0)}});
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=$('cf'),x=cv.getContext('2d'),d=window.devicePixelRatio||1,W=cv.width=innerWidth*d,H=cv.height=innerHeight*d,t0=performance.now();
+  const cols=['#ff9f43','#ffd96a','#e8590c','#ff6b6b','#2e9e6b','#7b3f9e','#ffffff'];
+  const ps=Array.from({length:180},()=>({x:Math.random()*W,y:-Math.random()*H*.6,w:(6+Math.random()*8)*d,h:(10+Math.random()*10)*d,vx:(Math.random()-.5)*3*d,vy:(2+Math.random()*4)*d,a:Math.random()*6.28,va:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));
+  cv.hidden=false;
+  (function f(t){x.clearRect(0,0,W,H);let alive=false;
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03*d;p.a+=p.va;if(p.y<H+40*d)alive=true;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    if(alive&&t-t0<7000)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);cv.hidden=true}})(t0)}
+function celebrate(){openM('wm');confetti()}
 async function applyRecord(){
   if(!P)return;
   const raw=$('prec').value.replace(/[\s\u00a0\u202f.,]/g,'');
@@ -165,9 +213,9 @@ async function applyRecord(){
   msg('Enregistrement…');
   const {error}=await sb.from('profiles').update({best_score:v}).eq('id',P.id);
   if(error){msg('Enregistrement impossible : '+error.message,'err');return}
-  P.best=v;best=v;$('b').textContent=fmt(v);updateProgress();
-  $('pwho').textContent='Connecté en tant que '+P.pseudo+' · record actuel : '+fmt(v);
-  msg('Record enregistré : '+fmt(v)+'. Ta progression continue à partir de là.','ok')}
+  const pb=best;P.best=v;best=v;$('b').textContent=fmt(v);updateProgress();
+  msg('Record enregistré : '+fmt(v)+'. Ta progression continue à partir de là.','ok');
+  if(pb<GOAL&&v>=GOAL){closeM('pm');celebrate()}}
 async function logout(){await flushP();if(sb)await sb.auth.signOut();P=null;best=0;setWho();msg('');start();showLogin()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushP()});
 
@@ -188,12 +236,12 @@ function render(){
   tiles.forEach(t=>{let e=els[t.id];
     if(!e){e=els[t.id]=document.createElement('div');e.setAttribute('aria-hidden','true');board.insertBefore(e,ov)}
     e.className='t d'+String(t.v).length+(t.isNew?' new':'')+(t.v>=2048?' gold':'');
-    const [bg,fg]=COL[t.v]||['#1c1c1e','#ffffff'];
+    const [bg,fg]=COL[t.v]||['#2b1a10','#ffffff'];
     e.textContent=t.v;e.style.background=bg;e.style.color=fg;place(e,t.r,t.c);
     if(t.merged){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
     t.isNew=t.merged=false});
   $('s').textContent=fmt(score);
-  if(score>best){best=score;if(P){P.best=best;saveP()}}
+  if(score>best){const pb=best;best=score;if(P){P.best=best;saveP()}if(pb<GOAL&&best>=GOAL)setTimeout(celebrate,400)}
   const mx=Math.max(...tiles.map(t=>t.v));if(P&&mx>(P.max||2)){P.max=mx;saveP()}
   $('b').textContent=fmt(best);updateProgress();board.setAttribute('aria-label',gridLabel())}
 function move(d){
@@ -251,11 +299,15 @@ $('pclose').onclick=()=>closeM('pm');
 $('who').onclick=()=>{msg('');showLogin()};
 ['pmail','ppass','pname'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key=='Enter')auth(false)}));
 $('prec').addEventListener('keydown',e=>{if(e.key=='Enter')applyRecord()});
-$('pm').addEventListener('click',e=>{if(e.target===$('pm'))closeM('pm')});
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeM(m.id)}));
+$('pforgot').onclick=forgot;$('psavepw').onclick=savePw;$('wclose').onclick=()=>closeM('wm');
+$('pnew').addEventListener('keydown',e=>{if(e.key=='Enter')savePw()});
 setWho();
 (async()=>{start();
   try{if(!sb){showLogin();return}
     const {data}=await sb.auth.getSession();
+    if(recovering){showReset();return}
+    if(linkErr){history.replaceState(null,'',location.pathname+location.search);showLogin();msg('Ce lien a expiré ou n’est plus valide. Redemande un e-mail avec « Mot de passe oublié ? ».','err');return}
     if(data.session){if(!(await loadProfile(data.session.user)))showLogin()}else showLogin()}catch(e){showLogin()}})();
 </script>
 </body>
