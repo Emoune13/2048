@@ -34,8 +34,8 @@ button:active{transform:scale(.97);opacity:.85}
 .wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .link{background:none;color:var(--link)}
 #cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
-@media(max-width:520px){#wm{align-items:center;padding:16px}#wm .card{border-radius:22px;padding-bottom:22px}}
-#wm .card{text-align:center}
+@media(max-width:520px){#wm,#wy{align-items:center;padding:16px}#wm .card,#wy .card{border-radius:22px;padding-bottom:22px}}
+#wm .card,#wy .card{text-align:center}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .scores{display:flex;gap:8px}
@@ -75,8 +75,9 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:0;border
 .boot .progress-fill,.boot #papa{transition:none}
 #under{position:absolute;top:calc(100% + 26px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 #adv{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
-#tip{margin:0;max-width:94%;padding:10px 14px;border-radius:14px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);font-size:.92rem;line-height:1.4}
-#tip b{display:block;font-size:1.1rem}
+#tip{margin:0;max-width:100%;padding:4px 4px 4px 16px;border-radius:24px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);display:flex;align-items:center;gap:10px;font-size:1.05rem}
+#tip b{font-weight:700}
+#wytxt{font-size:1rem;color:var(--fg)}
 #end{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;font-size:1.3rem;font-weight:800}
 #hint{position:absolute;display:none;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--tint);color:#fff;font-size:1.8rem;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:5;pointer-events:none;animation:ap .25s}
 #hint.on{display:grid}
@@ -146,6 +147,11 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:0;border
   <h2 id="wt">Félicitations ! 🎉</h2>
   <p class="hint">Tu as atteint l’objectif de 75&nbsp;584 points : les deux personnages se retrouvent. Bravo !</p>
   <button id="wclose" type="button">Continuer</button>
+</div></div>
+<div id="wy" class="modal" role="dialog" aria-modal="true" aria-labelledby="wyt"><div class="card" tabindex="-1">
+  <h2 id="wyt">Pourquoi ce conseil ?</h2>
+  <p id="wytxt" class="hint"></p>
+  <button id="wyclose" type="button">Compris</button>
 </div></div>
 <canvas id="cf" aria-hidden="true" hidden></canvas>
 <script src="supabase.js"></script>
@@ -314,6 +320,7 @@ $('nw').onclick=()=>{start();board.focus({preventScroll:true})};
 $('rs').onclick=()=>{start();board.focus({preventScroll:true})};
 $('rs2').onclick=()=>{start();board.focus({preventScroll:true})};
 $('hintbtn').onclick=advise;
+$('wyclose').onclick=()=>closeM('wy');
 $('kg').onclick=()=>{keep=true;ov.classList.remove('on');board.focus({preventScroll:true})};
 $('pgo').onclick=()=>auth(false);
 $('psign').onclick=()=>auth(true);
@@ -384,12 +391,15 @@ function prefCorner(){
   const ks=Object.keys(cst),tot=ks.reduce((a,k)=>a+cst[k],0);
   if(tot>=10)return [ks.sort((a,b)=>cst[b]-cst[a])[0],'hist'];
   return [cornerOf(tops[0]||{r:3,c:0}),'near']}
-function clearTip(){$('tip').hidden=true;$('hint').className=''}
+function clearTip(){$('tip').hidden=true;$('hint').className='';$('hintbtn').hidden=false}
+let lastWhy='';
 function showTip(d,k,why){
-  const tip=$('tip'),h=$('hint');tip.hidden=false;tip.textContent='';
+  const tip=$('tip'),h=$('hint');tip.hidden=false;$('hintbtn').hidden=true;tip.textContent='';
   if(!d){tip.textContent='Aucun mouvement possible.';h.className='';return}
   const b=document.createElement('b');b.textContent=AR[d]+' Glisse '+WD[d];tip.appendChild(b);
-  tip.appendChild(document.createTextNode(WHY[why].replace('%',CN[k])));
+  lastWhy=WHY[why].replace('%',CN[k])+' Ce mouvement garde tes grosses tuiles groupées près de ce coin, libère des cases et prépare des fusions.';
+  const w=document.createElement('button');w.type='button';w.className='ghost';w.textContent='Pourquoi ?';
+  w.onclick=()=>{$('wytxt').textContent=lastWhy;openM('wy')};tip.appendChild(w);
   h.className='on '+d;h.textContent=AR[d];announce('Conseil : glisse '+WD[d])}
 function advise(){
   if(over||(won&&!keep)||ov.classList.contains('on')||document.querySelector('.modal.on'))return;
